@@ -27,20 +27,20 @@ window.CAMPAIGN = {
       variant: "Silk Bed of Sloth",
       patron: "Infernal Noble",
       color: "#9b2d6f",
-      strongbox: 47,      // Pit Locust + Crown of Hellfire (105); Goodvibes' game 5 treatment (10) paid; after the Desecrated Saint (183), Raining Blood (10), Scripture Guardian's Hellblade (15), new Witch Knight (145), Gas Masks/Helmets (30)
-      glory: 3               // 11 after game 4 - 7 Scripture Guardian - 1 Raining Blood (Bestial Skin Cloak was never bought)
+      strongbox: 187,     // 47 + 230 exploration after game 6 - 90 ransom to Espiovv (Erwin Captured)
+      glory: 7               // 3 + 3 deeds + 1 Knighthood in game 6
     },
     {
       id: "eire",
       name: "75th Eire Regiment",
       player: "Espiovv",
       faction: "New Antioch",
-      variant: "Eire Rangers",
+      variant: "Red Brigade",   // switched from Eire Rangers before game 6
       patron: "Learned Saint",
       xpNow: 9,              // XP on his roster after game 2 (per-game split unknown)
       color: "#2e7d32",
-      strongbox: 0,          // called for Reinforcements after games 2 and 3
-      glory: 7               // 8 start - 4 Mamluk Faris - 4 Knighthood (bought after game 1), + games (deeds + Knighthood); +1 game 5
+      strongbox: null,       // +90 ransom from fim after game 6; own exploration not known
+      glory: 10              // 8 start - 4 Mamluk Faris - 4 Knighthood (bought after game 1), + games (deeds + Knighthood); +1 game 5; +3 deeds game 6 (Lieutenant died, no Knighthood)
     },
     {
       id: "akuu20",
@@ -121,6 +121,17 @@ window.CAMPAIGN = {
       glory: { infernus: 4, eire: 1 },
       xp: { infernus: null, eire: null },
       ducats: { infernus: null, eire: null },
+    },
+    {
+      n: 6,
+      date: "2026-11-30",
+      scenario: "Fields of Glory",
+      players: ["fim", "eire"],
+      winner: "eire",
+      vp: { fim: 5, eire: 6 },
+      glory: { fim: 4, eire: 3 },   // fim: Reaper, Elite Hunter, Risk It All (all Billy) + Knighthood; eire: No Escape, Personal Revenge, Trench Raider
+      xp: { fim: 6, eire: null },
+      ducats: { fim: 230, eire: null },   // fim: Exploration 23 Saint's Reliquary; eire also got a 90 ransom for Erwin
     }
   ]
 };
