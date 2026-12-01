@@ -27,8 +27,8 @@ window.CAMPAIGN = {
       variant: "Silk Bed of Sloth",
       patron: "Infernal Noble",
       color: "#9b2d6f",
-      strongbox: 187,     // 47 + 230 exploration after game 6 - 90 ransom to Espiovv (Erwin Captured)
-      glory: 7               // 3 + 3 deeds + 1 Knighthood in game 6
+      strongbox: 82,      // 47 + 230 exploration after game 6 - 90 ransom (Erwin) - 105 second Pit Locust + Crown
+      glory: 1               // 3 + 3 deeds + 1 Knighthood in game 6 - 6 Sin Eater
     },
     {
       id: "eire",
