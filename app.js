@@ -5,6 +5,8 @@
   var CVP = { win: 15, loss: 7, draw: 10 };
   var byId = {};
   D.warbands.forEach(function (w) { byId[w.id] = w; });
+  // Disbanded warbands keep their games in the log but no longer count as players.
+  var ACTIVE = D.warbands.filter(function (w) { return !w.disbanded; });
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -109,7 +111,9 @@
   }
   function statsFor(id) {
     var games = D.games.filter(function (g) { return g.players.indexOf(id) !== -1; });
-    var s = { id: id, games: games, w: 0, l: 0, d: 0, cvp: 0, h2h: {} };
+    var reg = (byId[id] && byId[id].regroupings) || 0;
+    // 1.1 Regrouping: +7 CVP as if a loss, and it uses up a game slot, but it is not a W-L-D result
+    var s = { id: id, games: games, reg: reg, slots: games.length + reg, w: 0, l: 0, d: 0, cvp: 7 * reg, h2h: {} };
     games.forEach(function (g) {
       var r = resultFor(g, id);
       if (r === "win") s.w++; else if (r === "loss") s.l++; else s.d++;
@@ -133,6 +137,7 @@
   function nm(w) { return (w && (w.name || w.player || w.id)) || "?"; }
   function swatch(w) { return '<span class="swatch" style="background:' + esc(w.color || "#888") + '"></span>'; }
   function fmtDate(iso) {
+    if (!iso) return "?";
     var d = new Date(iso + "T12:00:00");
     if (isNaN(d)) return esc(iso);
     return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -141,25 +146,25 @@
   /* ---------- render: standings ---------- */
   function renderStandings() {
     $("#campaign-name").textContent = D.name;
-    $("#campaign-sub").textContent = D.warbands.length + " players · started " + fmtDate(D.started).replace(/<[^>]+>/g, "");
+    $("#campaign-sub").textContent = ACTIVE.length + " players · started " + fmtDate(D.started).replace(/<[^>]+>/g, "");
     // The campaign ends when every player has played all their games (11 + the final Great War game).
     var per = D.gamesPerPlayer || 12;
-    var needed = Math.ceil(D.warbands.length * per / 2);
-    var playerGames = STATS.reduce(function (t, s) { return t + Math.min(s.games.length, per); }, 0);
-    var share = D.warbands.length ? playerGames / (D.warbands.length * per) : 0;
-    $("#progress-label").textContent = "Campaign progress: " + D.games.length + " of " + needed + " games (" + per + " per player)";
+    var playerGames = ACTIVE.reduce(function (t, w) { return t + Math.min(statsById[w.id].slots, per); }, 0);
+    var share = ACTIVE.length ? playerGames / (ACTIVE.length * per) : 0;
+    $("#progress-label").textContent = "Campaign progress: " + playerGames + " of " + (ACTIVE.length * per) + " player games (" + per + " per player, Regroupings count)";
     requestAnimationFrame(function () { $("#progress-fill").style.width = Math.min(100, share * 100) + "%"; });
 
-    var rows = STATS.slice().sort(function (a, b) { return b.cvp - a.cvp || b.w - a.w; });
+    var gone = function (s) { return byId[s.id].disbanded ? 1 : 0; };
+    var rows = STATS.slice().sort(function (a, b) { return gone(a) - gone(b) || b.cvp - a.cvp || b.w - a.w; });
     var rank = 0, lastCvp = null;
     $("#standings-body").innerHTML = rows.map(function (s, i) {
-      if (s.cvp !== lastCvp) { rank = i + 1; lastCvp = s.cvp; }
       var w = byId[s.id];
-      return '<tr data-wb="' + esc(s.id) + '">' +
-        "<td>" + rank + "</td>" +
-        "<td class=\"wb\">" + swatch(w) + "<strong>" + esc(nm(w)) + "</strong><br><span class=\"muted\">" + (w.name ? esc(w.player || "") + (w.faction ? " · " + esc(w.faction) : "") + (w.variant ? " · " + esc(w.variant) : "") : "warband not chosen yet") + "</span></td>" +
-        '<td class="num">' + s.games.length + "/" + (D.gamesPerPlayer || 12) + "</td>" +
-        '<td class="num">' + s.w + "-" + s.l + "-" + s.d + "</td>" +
+      if (!w.disbanded && s.cvp !== lastCvp) { rank = i + 1; lastCvp = s.cvp; }
+      return '<tr data-wb="' + esc(s.id) + '"' + (w.disbanded ? ' class="disbanded"' : "") + ">" +
+        "<td>" + (w.disbanded ? "—" : rank) + "</td>" +
+        "<td class=\"wb\">" + swatch(w) + "<strong>" + esc(nm(w)) + "</strong><br><span class=\"muted\">" + (w.name ? esc(w.player || "") + (w.faction ? " · " + esc(w.faction) : "") + (w.variant ? " · " + esc(w.variant) : "") : "warband not chosen yet") + (w.disbanded ? " · <em>disbanded</em>" : "") + "</span></td>" +
+        '<td class="num">' + s.slots + "/" + (D.gamesPerPlayer || 12) + "</td>" +
+        '<td class="num">' + s.w + "-" + s.l + "-" + s.d + (s.reg ? '<br><span class="muted">+' + s.reg + " regroup</span>" : "") + "</td>" +
         '<td class="num"><strong>' + s.cvp + "</strong></td>" +
         '<td class="num">' + fmtSum(s.glory) + "</td>" +
         '<td class="num">' + xpText(w, s) + "</td>" +
@@ -212,7 +217,7 @@
   }
 
   /* ---------- render: warband properties ---------- */
-  var currentWb = D.warbands.length ? D.warbands[0].id : null;
+  var currentWb = ACTIVE.length ? ACTIVE[0].id : (D.warbands.length ? D.warbands[0].id : null);
   function renderTabs() {
     $("#wb-tabs").innerHTML = D.warbands.map(function (w) {
       return '<button class="tab" role="tab" data-wb="' + esc(w.id) + '" aria-selected="' + (w.id === currentWb) + '">' + esc(nm(w)) + "</button>";
@@ -236,10 +241,12 @@
         "<dt>Warband</dt><dd>" + esc(w.name || "not chosen yet") + "</dd>" +
         "<dt>Faction</dt><dd>" + esc(w.faction || "?") + (w.variant ? " (" + esc(w.variant) + ")" : "") + "</dd>" +
         "<dt>Patron</dt><dd>" + esc(w.patron || "?") + "</dd>" +
+        (w.disbanded ? "<dt>Status</dt><dd>Disbanded</dd>" : "") +
       "</dl></fieldset>" +
       '<fieldset><legend>Campaign</legend><div class="statgrid">' +
         stat("Campaign VP", s.cvp) +
         stat("Record", s.w + "-" + s.l + "-" + s.d) +
+        (s.reg ? stat("Regroupings", s.reg + " (+" + 7 * s.reg + " CVP)") : "") +
         stat("Glory earned", fmtSum(s.glory)) +
         stat("XP", xpText(w, s)) +
         stat("Ducats earned", fmtSum(s.ducats)) +
@@ -260,7 +267,7 @@
   function exploreTable(n) { return n <= 2 ? "Common" : n <= 5 ? "Common or Rare" : n <= 9 ? "Rare" : "Rare or Legendary"; }
   function renderSchedule() {
     var base = D.thresholdBase || 700, step = D.thresholdStep || 100;
-    var maxPlayed = Math.max.apply(null, STATS.map(function (s) { return s.games.length; }).concat([0]));
+    var maxPlayed = Math.max.apply(null, ACTIVE.map(function (w) { return statsById[w.id].slots; }).concat([0]));
     var next = maxPlayed + 1, rows = "";
     for (var n = 1; n <= 12; n++) {
       rows += "<tr" + (n === next ? ' class="sel"' : "") + '><td class="num">' + n + (n === next ? " (next)" : "") +

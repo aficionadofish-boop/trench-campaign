@@ -6,6 +6,8 @@
 //   ducats  = ducats earned that game (exploration loot, 30 Pieces of Silver, sales...)
 //   (warband xpNow: current roster XP, shown when the per-game XP isn't known)
 //   cvpBonus (optional) = extra Campaign VP (Treasure of the Holies, Patron's Visit)
+// Per warband (optional): disbanded: true keeps its games in the log but drops it from the player count;
+//   regroupings: n = 1.1 Regrouping steps taken (each +7 CVP and counts as a game slot, not a W-L-D result).
 // Use null when a number is not known yet. winner: warband id, or "draw".
 // A warband with name: null is shown by its player's name until it has one.
 // Campaign VP: win +15, loss +7, draw +10 (Digital Rulebook, Winning the Campaign).
@@ -27,6 +29,7 @@ window.CAMPAIGN = {
       variant: "Silk Bed of Sloth",
       patron: "Infernal Noble",
       color: "#9b2d6f",
+      disbanded: true,       // disbanded 2026-12-01 after game 7; the CMDR now plays Glorious Bastards
       strongbox: 15,      // 47 + 230 exploration after game 6 - 90 ransom (Erwin) - 105 second Pit Locust + Crown + 23 sold (Gatling, Ophidian) - 90 two Serpent Assault Guns
       glory: 1               // 3 + 3 deeds + 1 Knighthood in game 6 - 6 Sin Eater
     },
@@ -58,11 +61,23 @@ window.CAMPAIGN = {
       name: null,
       player: "Infernus",
       faction: "Heretic Legion",
-      variant: "Trench Ghosts",
+      variant: "Naval Raiders",
       patron: null,
       color: "#5161b8",
       strongbox: null,
       glory: null            // 14 start (8 + 6 latecomer catch-up, like Akuu20) + 4 game 5; spending on the list not known
+    },
+    {
+      id: "bastards",
+      name: "Glorious Bastards",
+      player: "CMDR Nervous Energy",
+      faction: "New Antioch",
+      variant: "Papal States Intervention Force",
+      patron: "Temporal Lord",
+      color: "#b8862b",
+      regroupings: 4,        // joined 2026-12-02 at 600 ducats, then 4 Regroupings (1.1) up to Threshold 1000
+      strongbox: 0,          // Reinforcing zeroes it
+      glory: 4               // 35 earned (8 + 11 + 4 x 4 Reinforcements), 4 left after the list and 2 Field Shrines
     }
   ],
 
@@ -132,6 +147,28 @@ window.CAMPAIGN = {
       glory: { fim: 4, eire: 3 },   // fim: Reaper, Elite Hunter, Risk It All (all Billy) + Knighthood; eire: No Escape, Personal Revenge, Trench Raider
       xp: { fim: 6, eire: null },
       ducats: { fim: 230, eire: null },   // fim: Exploration 23 Saint's Reliquary; eire also got a 90 ransom for Erwin
+    },
+    {
+      n: 7,
+      date: null,       // between 2026-11-30 and the disbanding on 2026-12-01
+      scenario: null,
+      players: ["fim", "infernus"],
+      winner: "infernus",   // FiM's last game
+      vp: { fim: null, infernus: null },
+      glory: { fim: null, infernus: null },
+      xp: { fim: null, infernus: null },
+      ducats: { fim: null, infernus: null },
+    },
+    {
+      n: 8,
+      date: null,       // reported 2026-12-02
+      scenario: null,
+      players: ["eire", "akuu20"],
+      winner: "draw",
+      vp: { eire: null, akuu20: null },
+      glory: { eire: null, akuu20: null },
+      xp: { eire: null, akuu20: null },
+      ducats: { eire: null, akuu20: null },
     }
   ]
 };
