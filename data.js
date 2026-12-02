@@ -53,6 +53,7 @@ window.CAMPAIGN = {
       variant: null,
       patron: "Anti-Pope of Avignon",
       color: "#d08a00",
+      regroupings: 3,        // 3 Regroupings (1.1) to catch up
       strongbox: null,
       glory: 1               // 14 start (8 + 6 latecomer catch-up), all spent on the list; +1 game 4
     },
